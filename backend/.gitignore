@@ -1,0 +1,16 @@
+node_modules/
+.env
+storage/templates/*
+storage/exports/*
+storage/tmp-analyze/*
+storage/leads/*
+storage/autoclips/*
+storage/pixabay-cache/*
+!storage/templates/.gitkeep
+!storage/exports/.gitkeep
+!storage/tmp-analyze/.gitkeep
+!storage/leads/.gitkeep
+!storage/autoclips/.gitkeep
+!storage/pixabay-cache/.gitkeep
+*.log
+.DS_Store

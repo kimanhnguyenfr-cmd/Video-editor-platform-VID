@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="description" content="VID — a fast, browser-based video editor for marketers.">
+<title>VID — Fast Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">VID<span class="logo-dot"></span></div>
+      <nav class="topbar-nav">
+        <a href="#" id="workspaceLink">Workspace</a>
+        <a href="#" id="pricingLink">Pricing</a>
+        <a href="#" id="aboutLink">About us</a>
+      </nav>
+    </div>
+    <div class="project-title-wrap">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <div class="project-title" id="projectTitle" contenteditable="false" spellcheck="false">Untitled</div>
+      <span id="savedStateIcon" title="Not saved yet">
+        <svg id="savedIconUnsaved" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg>
+        <svg id="savedIconSaved" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="themeToggleBtn" title="Switch to light mode">
+        <svg id="themeIconMoon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <svg id="themeIconSun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <div class="account-wrap" id="connectedWrap" style="display:none;">
+        <button class="btn" id="accountBtn">
+          <span id="connDot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:6px;"></span><span id="accountLabel"></span>
+        </button>
+      </div>
+      <div class="account-wrap" id="loginWrap">
+        <button class="btn" id="loginBtn">Login</button>
+        <div class="account-popover" id="loginPopover">
+          <div class="field"><label>Server address</label><input type="text" id="apiBaseInput" value="http://localhost:4000"></div>
+          <div class="row-inline" style="margin-bottom:8px;">
+            <input type="text" id="connEmail" placeholder="email">
+            <input type="text" id="connPass" placeholder="password">
+          </div>
+          <button class="btn" id="connectBtn" style="width:100%;margin-bottom:8px;">Log in</button>
+          <div class="small-note" id="loginError"></div>
+          <hr class="divider">
+          <div class="field"><label>Google Client ID (once per deployment)</label><input type="text" id="googleClientId" placeholder="xxxx.apps.googleusercontent.com"></div>
+          <button class="btn" id="googleBtn" style="width:100%;">Continue with Google</button>
+        </div>
+      </div>
+      <div class="account-wrap" id="trialWrap">
+        <button class="btn btn-primary" id="trialBtn">7-day free trial</button>
+        <div class="account-popover" id="trialPopover">
+          <div id="trialStepEmail">
+            <div class="field"><label>Work email</label><input type="text" id="trialEmail" placeholder="you@company.com"></div>
+            <button class="btn btn-primary" id="trialSendBtn" style="width:100%;">Send verification code</button>
+          </div>
+          <div id="trialStepCode" style="display:none;">
+            <div class="hint" style="margin-bottom:8px;" id="trialCodeHint"></div>
+            <div class="field"><label>Verification code</label><input type="text" id="trialCode" placeholder="6-digit code"></div>
+            <button class="btn btn-primary" id="trialVerifyBtn" style="width:100%;">Verify &amp; create account</button>
+          </div>
+          <div class="small-note" id="trialError"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="element-panel" id="templatePanel" style="max-height:80vh;overflow-y:auto;">
+    <div class="element-panel-header">
+      <span id="templatePanelTitle">Layouts</span>
+      <button class="icon-btn" id="templatePanelCloseBtn">&times;</button>
+    </div>
+    <div id="templateLayoutList"></div>
+  </div>
+
+  <div class="element-panel" id="elementControls">
+    <div class="element-panel-header">
+      <span id="elementPanelTitle">Element</span>
+      <button class="icon-btn" id="elementPanelCloseBtn">&times;</button>
+    </div>
+    <div id="textFields">
+      <div class="field"><label>Content</label><input type="text" id="textContent" value=""></div>
+      <div class="row-inline" style="margin-bottom:10px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Color</label>
+          <div class="color-hex-wrap">
+            <input type="color" id="textColor" value="#ffffff">
+            <input type="text" id="textColorHex" class="hex-input" value="#FFFFFF" maxlength="7" spellcheck="false">
+          </div>
+        </div>
+        <div class="field" style="flex:1;margin-bottom:0;">
+          <label>Font</label>
+          <select id="textFont">
+            <option value="-apple-system,Arial,sans-serif">Sans (default)</option>
+            <option value="Georgia,serif">Serif</option>
+            <option value="'Courier New',monospace">Mono</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Size</label><input type="range" id="textSize" min="14" max="72" value="28" style="width:100%;"></div>
+    </div>
+    <div id="shapeFields" style="display:none;">
+      <div class="field">
+        <label>Shape</label>
+        <select id="shapeType">
+          <option value="rect">Rectangle</option>
+          <option value="circle">Circle</option>
+          <option value="triangle">Triangle</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Color</label>
+        <div class="color-hex-wrap">
+          <input type="color" id="shapeColor" value="#8b7bff">
+          <input type="text" id="shapeColorHex" class="hex-input" value="#4ADE80" maxlength="7" spellcheck="false">
+        </div>
+      </div>
+      <div class="field"><label>Size</label><input type="range" id="shapeSize" min="24" max="300" value="80" style="width:100%;"></div>
+    </div>
+    <div id="bgFields" style="display:none;">
+      <div class="field">
+        <label>Color</label>
+        <div class="color-hex-wrap">
+          <input type="color" id="bgEditColor" value="#000000">
+          <input type="text" id="bgEditColorHex" class="hex-input" value="#000000" maxlength="7" spellcheck="false">
+        </div>
+      </div>
+      <div class="field">
+        <label style="display:flex;justify-content:space-between;">
+          <span>Opacity</span><span id="bgEditOpacityLabel">100%</span>
+        </label>
+        <input type="range" id="bgEditOpacity" min="0" max="100" value="100" style="width:100%;">
+      </div>
+      <div class="field">
+        <label>Duration (seconds)</label>
+        <input type="number" id="bgEditDuration" min="0.5" max="300" step="0.5" value="2" style="width:100%;">
+      </div>
+    </div>
+    <div class="field" id="alignField">
+      <label>Align (within safe zone)</label>
+      <div class="align-grid" id="alignGrid">
+        <div class="align-cell" data-h="left" data-v="top">&#8598;</div>
+        <div class="align-cell" data-h="center" data-v="top">&#8593;</div>
+        <div class="align-cell" data-h="right" data-v="top">&#8599;</div>
+        <div class="align-cell" data-h="left" data-v="middle">&#8592;</div>
+        <div class="align-cell center-cell" data-h="center" data-v="middle">&#8226;</div>
+        <div class="align-cell" data-h="right" data-v="middle">&#8594;</div>
+        <div class="align-cell" data-h="left" data-v="bottom">&#8601;</div>
+        <div class="align-cell" data-h="center" data-v="bottom">&#8595;</div>
+        <div class="align-cell" data-h="right" data-v="bottom">&#8600;</div>
+      </div>
+    </div>
+    <button class="btn" id="deleteSelectedBtn" style="width:100%;color:var(--danger);">Delete element</button>
+  </div>
+
+  <div class="workspace">
+    <aside class="sidebar">
+
+      <div class="section">
+        <h3><span class="step-badge">1</span>Video source</h3>
+        <div class="upload-zone" id="uploadZone">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block;">
+            <path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+          </svg>
+          <div id="uploadZoneText" style="margin-top:8px;">Any video format, max 60s each. Multiple files allowed.</div>
+        </div>
+        <div id="uploadedFilesList" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
+        <input type="file" id="videoInput" accept="video/*" multiple style="display:none;">
+
+        <button class="btn" id="scriptToVideoBtn" style="width:100%;margin-top:8px;">&#127916; Script to Video</button>
+
+        <hr class="divider">
+        <div class="upload-zone" id="audioUploadZone" style="padding:10px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block;">
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+          <div style="margin-top:6px;">Add audio track (music, voice-over)</div>
+        </div>
+        <div id="uploadedAudioList" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
+        <input type="file" id="audioInput" accept="audio/*" multiple style="display:none;">
+      </div>
+
+      <div class="section">
+        <h3><span class="step-badge">2</span>Export format</h3>
+        <div class="ratio-grid">
+          <div class="ratio-btn active" data-ratio="16/9"><div class="shape" style="width:24px;height:14px;"></div>16:9</div>
+          <div class="ratio-btn" data-ratio="9/16"><div class="shape" style="width:14px;height:24px;"></div>9:16</div>
+          <div class="ratio-btn" data-ratio="1/1"><div class="shape" style="width:20px;height:20px;"></div>1:1</div>
+          <div class="ratio-btn" data-ratio="4/5"><div class="shape" style="width:18px;height:22px;"></div>4:5</div>
+        </div>
+        <label class="row-inline" style="margin-top:10px;cursor:pointer;">
+          <input type="checkbox" id="safeZoneToggle" style="width:16px;height:16px;">
+          <span style="font-size:12px;color:var(--text-dim);">Show safe zone guide</span>
+        </label>
+      </div>
+
+      <div class="section">
+        <h3><span class="step-badge">3</span>Video editing</h3>
+        <div class="tool-row" style="margin-bottom:10px;">
+          <button class="btn tab-btn active" id="modeManualBtn" data-mode="manual">Manual</button>
+          <button class="btn tab-btn" id="modeAutoBtn" data-mode="auto">Automatic</button>
+        </div>
+        <div id="manualModePanel" class="hint">
+          Drag the playhead on the Video track below to find a spot, then hit <b>Split</b> to cut. Drag clips to reorder them.
+        </div>
+        <div id="autoModePanel" style="display:none;">
+          <div class="hint" style="margin-bottom:8px;">Picks the most dynamic moments across your clip(s) — analyzed locally (audio + motion), no account needed.</div>
+          <button class="btn btn-primary" id="autoConfigureBtn" style="width:100%;">Configure &amp; generate</button>
+          <div id="autoModeStatus" class="small-note"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3><span class="step-badge">4</span>Templates</h3>
+        <div class="template-grid" id="templateCatGrid">
+          <div class="template-cat" data-cat="simple">Simple</div>
+          <div class="template-cat" data-cat="classic">Classic</div>
+          <div class="template-cat" data-cat="creative">Creative</div>
+          <div class="template-cat" data-cat="playful">Playful</div>
+          <div class="template-cat" data-cat="bold">Bold</div>
+          <div class="template-cat" data-cat="modern">Modern</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3><span class="step-badge">5</span>Overlays</h3>
+        <div class="tool-grid-3" style="margin-bottom:8px;">
+          <button class="btn" id="addBackgroundBtn">+ Fond</button>
+          <button class="btn" id="addTitleBtn">+ Title</button>
+          <button class="btn" id="addSubtitleBtn">+ Subtitle</button>
+          <button class="btn" id="addTextBlockBtn">+ Text block</button>
+          <button class="btn" id="addLogoBtn">+ Logo</button>
+          <button class="btn" id="addImageBtn">+ Image</button>
+        </div>
+        <div class="small-note">Default 2s. Logos: SVG, PNG, JPG.</div>
+        <input type="file" id="logoInput" accept=".svg,.png,.jpg,.jpeg,.ai,image/*" style="display:none;">
+        <input type="file" id="imageInput" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" style="display:none;">
+
+        <button class="btn" id="autoCaptionsBtn" style="width:100%;margin-top:8px;">&#128172; Auto captions (beta)</button>
+      </div>
+
+      <div class="workflow-bar" id="workflowBar">
+        <div class="workflow-row">
+          <button class="icon-btn" id="undoBtn" title="Undo" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+          </button>
+          <button class="icon-btn" id="redoBtn" title="Redo" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/></svg>
+          </button>
+          <button class="btn" id="saveBtn" style="flex:1;">Save</button>
+          <button class="btn" id="resetBtn" style="flex:1;">Reset</button>
+        </div>
+        <button class="btn btn-primary" id="exportBtn" style="width:100%;" disabled>Export</button>
+      </div>
+
+    </aside>
+
+    <main class="preview-area">
+      <div class="canvas-wrap" id="canvasWrap" style="aspect-ratio:16/9;">
+        <video id="video" playsinline></video>
+        <div id="colorFillEl" style="position:absolute;inset:0;display:none;z-index:1;"></div>
+        <audio id="audioClipPlayer" style="display:none;"></audio>
+        <div id="emptyState" class="empty-state">
+          Load a video to get started.<br>
+          <b>Current target format: 16:9</b>
+        </div>
+        <div class="safe-zone-guide" id="safeZoneGuide"></div>
+        <div class="safe-zone-inner" id="safeZoneInner"></div>
+        <div class="safe-tick tick-top" id="tickTop"></div>
+        <div class="safe-tick tick-bottom" id="tickBottom"></div>
+        <div class="safe-tick tick-left" id="tickLeft"></div>
+        <div class="safe-tick tick-right" id="tickRight"></div>
+        <div class="zoom-controls" id="zoomControls">
+          <button class="zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
+          <button class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
+        </div>
+        <div class="progress-overlay" id="progressOverlay">
+          <div style="font-size:12.5px;color:var(--text-dim);" id="progressLabel">Generating export…</div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="timeline-bar" id="timelineBar">
+    <div class="timeline-top">
+      <div>Timeline: <span class="time-badge" id="playheadLabel">00:00.0</span> / <span class="time-badge" id="totalDurLabel" title="Click to edit total length">00:00.0</span></div>
+      <div class="timeline-top-center">
+        <button class="btn" id="splitBtn">&#9986; Split</button>
+        <button class="btn" id="playBtn" style="padding:6px 14px;">&#9654; Play</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="tutorial-bubble" id="tutorialBubble">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Tutorial video
+        </button>
+      </div>
+    </div>
+    <div class="track-stack" id="trackStack">
+      <div class="track-ruler-row">
+        <div class="track-label-spacer"></div>
+        <div class="trim-ruler" id="trimRuler"></div>
+      </div>
+      <div class="track-row">
+        <div class="track-label">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Overlays
+        </div>
+        <div class="track-lane" id="overlayLane"></div>
+      </div>
+      <div class="track-row">
+        <div class="track-label">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="16" rx="1"/><path d="M17 8l4-2v12l-4-2"/></svg>
+          Video
+        </div>
+        <div class="track-lane" id="videoLane"></div>
+      </div>
+      <div class="track-row">
+        <div class="track-label">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4"/><path d="M7 6v12"/><path d="M11 3v18"/><path d="M15 6v12"/><path d="M19 10v4"/></svg>
+          Audio
+        </div>
+        <div class="track-lane" id="audioLane"></div>
+      </div>
+      <div class="io-shade" id="ioShadeLeft" style="left:72px;"></div>
+      <div class="io-shade" id="ioShadeRight"></div>
+      <div class="io-workbar" id="ioWorkbar" style="left:72px;" title="This range will be exported"></div>
+      <div class="io-handle io-in" id="ioInHandle" style="left:72px;" title="In point — drag to trim the export range"><div class="io-handle-time" id="ioInTime">00:00</div></div>
+      <div class="io-handle io-out" id="ioOutHandle" style="left:72px;" title="Out point — drag to trim the export range"><div class="io-handle-time" id="ioOutTime">00:00</div></div>
+      <div class="playhead" id="playhead" style="left:72px;"><div class="playhead-time" id="playheadTime">00:00.0</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" id="contextMenuCrop" style="display:none;color:var(--text);">Crop</div>
+  <div class="context-menu-item" id="contextMenuVolume" style="display:none;color:var(--text);">Volume</div>
+  <div class="context-menu-item" id="contextMenuDelete">Delete</div>
+</div>
+
+<div class="tutorial-modal" id="tutorialModal">
+  <div class="tutorial-modal-inner">
+    <div class="tutorial-modal-header">
+      <span>VIDEO_TUTO</span>
+      <button class="icon-btn" id="tutorialCloseBtn">&times;</button>
+    </div>
+<video id="tutorialVideo" controls style="width:100%;display:block;background:#000;" src="assets/videos/tutorial.mp4"></video>
+  </div>
+</div>
+
+<div class="full-page" id="pricingModal">
+  <div class="full-page-header">
+    <button class="btn" id="pricingCloseBtn">&larr; Back to editor</button>
+    <div class="full-page-title">Pricing</div>
+    <div style="width:140px;"></div>
+  </div>
+  <div class="full-page-body full-page-body-centered" style="max-width:1080px;">
+    <div class="page-intro">
+      <h1>Simple, transparent pricing</h1>
+      <p>Pick the plan that fits how your team creates. Upgrade, downgrade, or cancel anytime.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-card-top">
+          <h4>Basic</h4>
+          <div class="price">Free<span>&nbsp;</span></div>
+          <div class="price-sub">Get started, no card required</div>
+        </div>
+        <ul>
+          <li class="yes"><span class="mark">&#10003;</span> Access to all free features</li>
+          <li class="no"><span class="mark">&#10007;</span> Work sessions are not saved</li>
+          <li class="no"><span class="mark">&#10007;</span> Manual cutting only</li>
+          <li class="no"><span class="mark">&#10007;</span> Watermark &amp; ads included</li>
+        </ul>
+        <button class="btn" style="width:100%;margin-top:16px;" data-plan="Basic">Get started</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-card-badge">Most popular</div>
+        <div class="price-card-top">
+          <h4>Premium</h4>
+          <div class="price">&euro;39.90<span>/month</span></div>
+          <div class="price-sub">Billed monthly, per account</div>
+        </div>
+        <ul>
+          <li class="yes"><span class="mark">&#10003;</span> All work sessions saved</li>
+          <li class="yes"><span class="mark">&#10003;</span> Manual &amp; automatic cutting</li>
+          <li class="yes"><span class="mark">&#10003;</span> No watermark</li>
+          <li class="yes"><span class="mark">&#10003;</span> No ads</li>
+          <li class="yes"><span class="mark">&#10003;</span> Cancel anytime</li>
+          <li class="yes"><span class="mark">&#10003;</span> Unlimited free template library</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px;" data-plan="Premium">Choose Premium</button>
+      </div>
+      <div class="price-card">
+        <div class="price-card-top">
+          <h4>Premium Annual</h4>
+          <div class="price">&euro;299<span>/year</span></div>
+          <div class="price-sub">Per account &mdash; 1-year commitment</div>
+        </div>
+        <ul>
+          <li class="yes"><span class="mark">&#10003;</span> All work sessions saved</li>
+          <li class="yes"><span class="mark">&#10003;</span> Manual &amp; automatic cutting</li>
+          <li class="yes"><span class="mark">&#10003;</span> No watermark</li>
+          <li class="yes"><span class="mark">&#10003;</span> No ads</li>
+          <li class="yes"><span class="mark">&#10003;</span> 1-year term</li>
+          <li class="yes"><span class="mark">&#10003;</span> Unlimited free template library</li>
+        </ul>
+        <button class="btn" style="width:100%;margin-top:16px;" data-plan="Premium Annual">Choose Annual</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="full-page" id="aboutModal">
+  <div class="full-page-header">
+    <button class="btn" id="aboutCloseBtn">&larr; Back to editor</button>
+    <div class="full-page-title">About us</div>
+    <div style="width:140px;"></div>
+  </div>
+  <div class="full-page-body" style="max-width:680px;">
+    <div class="about-copy about-copy-centered">
+      <p>VID was built for modern marketing teams that need speed, not editing expertise.</p>
+      <p>Today's content landscape moves faster than ever. Every new platform, format, and trend creates another demand for video, while teams are expected to deliver more with the same limited resources and increasingly tighter deadlines.</p>
+      <p>That's why we reimagined video editing from a marketer's perspective.</p>
+      <p>Instead of overwhelming users with complex timelines and professional filmmaking tools, VID focuses on what marketing teams actually need: a fast, intuitive way to trim, format, and brand videos that are ready to publish.</p>
+      <p>No steep learning curve. No unnecessary complexity. Just the essential editing capabilities designed to help you transform raw footage into polished, on-brand content in minutes, not hours.</p>
+      <p>With VID, creating high-quality social videos becomes a seamless part of your workflow, allowing your team to spend less time editing and more time creating campaigns that drive results.</p>
+    </div>
+    <div class="about-company">
+      <div class="about-company-grid">
+        <div><span>Company</span>VID Technologies SAS</div>
+        <div><span>Registered office</span>12 Rue de la Paix, 75002 Paris, France</div>
+        <div><span>Registration No.</span>RCS Paris 123 456 789</div>
+        <div><span>Phone</span>+33 1 23 45 67 89</div>
+      </div>
+    </div>
+    <div class="about-contact">
+      <div class="about-contact-email">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 6 8 7 8-7"/></svg>
+        hello@vid.com
+      </div>
+      <div class="about-social">
+        <a href="#" title="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.5" y2="6.5"/></svg></a>
+        <a href="#" title="X / Twitter"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
+        <a href="#" title="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v2a6 6 0 0 1 2-2Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="cropModal">
+  <div class="simple-modal-inner" style="max-width:420px;">
+    <div class="simple-modal-header">
+      <span>Crop image</span>
+      <button class="icon-btn" id="cropCloseBtn">&times;</button>
+    </div>
+    <div class="simple-modal-body">
+      <div style="background:#111;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:200px;">
+        <img id="cropPreviewImg" style="max-width:100%;max-height:280px;display:block;">
+      </div>
+      <div class="hint" style="margin:12px 0 8px 0;">Choose the target ratio — the image will be center-cropped to fit.</div>
+      <div class="tool-grid-3">
+        <button class="btn" data-ratio="1">1:1</button>
+        <button class="btn" data-ratio="0.8">4:5</button>
+        <button class="btn" data-ratio="1.777">16:9</button>
+        <button class="btn" data-ratio="0.5625">9:16</button>
+        <button class="btn" data-ratio="1.333">4:3</button>
+        <button class="btn" data-ratio="reset">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="volumeModal">
+  <div class="simple-modal-inner" style="max-width:320px;">
+    <div class="simple-modal-header">
+      <span>Volume</span>
+      <button class="icon-btn" id="volumeCloseBtn">&times;</button>
+    </div>
+    <div class="simple-modal-body">
+      <div class="field">
+        <label style="display:flex;justify-content:space-between;">
+          <span>Level</span><span id="volumeValueLabel">100%</span>
+        </label>
+        <input type="range" id="volumeSlider" min="0" max="100" value="100" style="width:100%;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="autoCaptionsModal">
+  <div class="simple-modal-inner" style="max-width:420px;">
+    <div class="simple-modal-header">
+      <span>Auto captions (beta)</span>
+      <button class="icon-btn" id="autoCaptionsCloseBtn">&times;</button>
+    </div>
+    <div class="simple-modal-body">
+      <div id="acStepConfig">
+        <div class="hint" style="margin-bottom:12px;">Runs fully in your browser using OpenAI's Whisper model (via Transformers.js) — no server, no account, no per-minute cost. The first use downloads a small speech model (~75MB), cached afterwards.</div>
+        <div class="field">
+          <label>Language</label>
+          <select id="acLangSelect" style="width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;">
+            <option value="auto">Auto-detect</option>
+            <option value="vi">Vietnamese</option>
+            <option value="en">English</option>
+            <option value="fr">French</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="acGenerateBtn" style="width:100%;">Generate captions</button>
+      </div>
+      <div id="acStepProgress" style="display:none;text-align:center;padding:20px 0;">
+        <div class="hint" id="acProgressText">Loading speech model…</div>
+      </div>
+      <div id="acStepError" style="display:none;">
+        <div class="hint" id="acErrorText" style="color:var(--danger);"></div>
+        <button class="btn" id="acRetryBtn" style="width:100%;margin-top:10px;">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="autoAssembleModal">
+  <div class="simple-modal-inner" style="max-width:420px;">
+    <div class="simple-modal-header">
+      <span>Automatic assembly</span>
+      <button class="icon-btn" id="autoAssembleCloseBtn">&times;</button>
+    </div>
+    <div class="simple-modal-body">
+      <div id="autoStepConfig">
+        <div class="field">
+          <label style="display:flex;justify-content:space-between;">
+            <span>Output length</span><span id="autoLenLabel">10s</span>
+          </label>
+          <input type="range" id="autoLenSlider" min="1" max="60" value="10" style="width:100%;">
+        </div>
+        <div class="field">
+          <label>Energy level</label>
+          <div class="tool-grid-3">
+            <button class="btn energy-btn" data-energy="low">Low</button>
+            <button class="btn energy-btn active" data-energy="medium">Medium</button>
+            <button class="btn energy-btn" data-energy="high">High</button>
+          </div>
+          <div class="hint" style="margin-top:6px;">Low = calmer, fewer cuts. High = punchier, faster cuts.</div>
+        </div>
+        <div id="autoMusicNote" class="hint" style="margin:10px 0;"></div>
+        <button class="btn btn-primary" id="autoGenerateBtn" style="width:100%;">Generate</button>
+      </div>
+      <div id="autoStepMusicAsk" style="display:none;">
+        <div class="hint" style="margin-bottom:12px;">No music track detected. Want a free suggestion to cut your video to the beat?</div>
+        <div class="tool-grid-2">
+          <button class="btn" id="autoMusicNoBtn">No, skip music</button>
+          <button class="btn btn-primary" id="autoMusicYesBtn">Suggest music</button>
+        </div>
+      </div>
+      <div id="autoStepMusicPick" style="display:none;">
+        <div class="hint" id="autoMusicLicenseNote" style="margin-bottom:10px;color:var(--danger);"></div>
+        <div id="autoMusicList" style="max-height:260px;overflow-y:auto;"></div>
+        <button class="btn" id="autoMusicSkipBtn" style="width:100%;margin-top:10px;">Continue without music</button>
+      </div>
+      <div id="autoStepProgress" style="display:none;text-align:center;padding:20px 0;">
+        <div class="hint" id="autoProgressText">Analyzing your clips…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="scriptToVideoModal">
+  <div class="simple-modal-inner" style="max-width:480px;">
+    <div class="simple-modal-header">
+      <span>Script to Video</span>
+      <button class="icon-btn" id="scriptToVideoCloseBtn">&times;</button>
+    </div>
+    <div class="simple-modal-body">
+      <div id="s2vInputStep">
+        <div class="field">
+          <label>Your script</label>
+          <textarea id="s2vScriptInput" rows="8" style="width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px;font-family:inherit;font-size:13px;resize:vertical;" placeholder="Our new app helps small businesses grow faster. Customers love the simple dashboard. Try it free today."></textarea>
+        </div>
+        <div class="hint" style="margin:8px 0 14px 0;">Each sentence becomes one clip, matched automatically from Pixabay's free video library, with that line shown as text on screen. Add your own music afterwards via "Add audio track" — Pixabay doesn't offer music search via API.</div>
+        <button class="btn btn-primary" id="s2vGenerateBtn" style="width:100%;">Generate</button>
+      </div>
+      <div id="s2vLoadingStep" style="display:none;text-align:center;padding:20px 0;">
+        <div class="hint">Finding matching clips on Pixabay…</div>
+      </div>
+      <div id="s2vErrorStep" style="display:none;">
+        <div class="hint" id="s2vErrorText" style="color:var(--danger);"></div>
+        <button class="btn" id="s2vRetryBtn" style="width:100%;margin-top:10px;">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="lengthConfirmModal">
+  <div class="simple-modal-inner" style="max-width:340px;">
+    <div class="simple-modal-header">
+      <span>Video length</span>
+    </div>
+    <div class="simple-modal-body">
+      <p style="margin:0 0 14px 0;">How long do you want your final video to be? You can change this anytime from the timeline.</p>
+      <div class="field">
+        <label>Length (MM:SS, 5:00 max)</label>
+        <input type="text" id="lengthConfirmInput" value="00:30" maxlength="5">
+      </div>
+      <button class="btn btn-primary" id="lengthConfirmBtn" style="width:100%;">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="backgroundModal">
+  <div class="simple-modal-inner" style="max-width:340px;">
+    <div class="simple-modal-header">
+      <span>Background</span>
+      <button class="icon-btn" id="backgroundCloseBtn">&times;</button>
+    </div>
+    <div class="simple-modal-body">
+      <div class="field">
+        <label>Color</label>
+        <div class="color-hex-wrap">
+          <input type="color" id="bgColorInput" value="#000000">
+          <input type="text" id="bgColorHex" class="hex-input" value="#000000" maxlength="7" spellcheck="false">
+        </div>
+      </div>
+      <div class="field">
+        <label style="display:flex;justify-content:space-between;">
+          <span>Opacity</span><span id="bgOpacityLabel">100%</span>
+        </label>
+        <input type="range" id="bgOpacitySlider" min="0" max="100" value="100" style="width:100%;">
+      </div>
+      <div class="hint" style="margin:10px 0 12px 0;">Default length: 2s. <b>Add</b> places it as an overlay behind your other elements. <b>Insert</b> splits the video at the playhead and inserts it directly into the clip.</div>
+      <div class="tool-grid-2">
+        <button class="btn" id="bgAddBtn">Add</button>
+        <button class="btn btn-primary" id="bgInsertBtn">Insert</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="simple-modal" id="saveModal">
+  <div class="simple-modal-inner" style="max-width:340px;">
+    <div class="simple-modal-header">
+      <span>Save project</span>
+      <button class="icon-btn" id="saveCloseBtn">&times;</button>
+    </div>
+    <div class="simple-modal-body">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="saveNameInput" placeholder="Untitled" maxlength="60">
+      </div>
+      <div class="hint" style="margin:10px 0 12px 0;">Saved to your Workspace on this browser. Uploaded video files aren't stored — you'll re-attach the same source files when you reopen this project.</div>
+      <button class="btn btn-primary" id="saveConfirmBtn" style="width:100%;">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="full-page" id="workspaceModal">
+  <div class="full-page-header">
+    <button class="btn" id="workspaceCloseBtn">&larr; Back to editor</button>
+    <div class="full-page-title">Workspace</div>
+    <div style="width:140px;"></div>
+  </div>
+  <div class="full-page-body" style="max-width:760px;">
+    <div id="workspaceEmpty" class="hint" style="display:none;">No saved projects yet. Click <b>Save</b> next to Reset to save your current work.</div>
+    <div id="workspaceList"></div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

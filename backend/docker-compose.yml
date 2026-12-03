@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vid_user
+      POSTGRES_PASSWORD: vid_password
+      POSTGRES_DB: vid_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - vid_db_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://vid_user:vid_password@db:5432/vid_db
+      JWT_SECRET: change-moi-en-production
+      PORT: 4000
+      STORAGE_DIR: /app/storage
+    ports:
+      - "4000:4000"
+    volumes:
+      - vid_storage:/app/storage
+
+volumes:
+  vid_db_data:
+  vid_storage:
